@@ -1,0 +1,354 @@
+{
+  "version": 1,
+  "watchRoots": [
+    "~/Library/Logs",
+    "/tmp",
+    "/private/var/tmp",
+    "/opt/homebrew/var/log",
+    "/usr/local/var/log"
+  ],
+  "rules": [
+    {
+      "id": "claude-code.projects",
+      "tool": "Claude Code",
+      "kind": "sessions",
+      "paths": ["~/.claude/projects"],
+      "safety": "review",
+      "cleanup": "children",
+      "source": "observed default; session transcripts (JSONL) per project, used by --resume",
+      "note": "Claude Code removes old transcripts itself after cleanupPeriodDays (settings.json). Lower that setting instead of deleting by hand."
+    },
+    {
+      "id": "claude-code.file-history",
+      "tool": "Claude Code",
+      "kind": "sessions",
+      "paths": ["~/.claude/file-history"],
+      "safety": "review",
+      "source": "observed default; file backups used to rewind edits",
+      "note": "Needed to rewind recent sessions."
+    },
+    {
+      "id": "claude-code.shell-snapshots",
+      "tool": "Claude Code",
+      "kind": "cache",
+      "paths": ["~/.claude/shell-snapshots"],
+      "safety": "safe",
+      "cleanup": "children",
+      "minAgeDays": 7,
+      "source": "observed default; shell environment snapshots recreated per session"
+    },
+    {
+      "id": "claude-code.todos",
+      "tool": "Claude Code",
+      "kind": "sessions",
+      "paths": ["~/.claude/todos"],
+      "safety": "safe",
+      "cleanup": "children",
+      "minAgeDays": 14,
+      "source": "observed default in older versions; per-session todo lists (guess for current versions)"
+    },
+    {
+      "id": "claude-code.debug",
+      "tool": "Claude Code",
+      "kind": "logs",
+      "paths": ["~/.claude/debug", "~/.claude/logs"],
+      "safety": "safe",
+      "cleanup": "children",
+      "minAgeDays": 7,
+      "source": "guess; debug logs written with --debug in some versions"
+    },
+    {
+      "id": "claude-code.cli-cache",
+      "tool": "Claude Code",
+      "kind": "logs",
+      "paths": ["~/Library/Caches/claude-cli-nodejs"],
+      "safety": "safe",
+      "cleanup": "children",
+      "minAgeDays": 7,
+      "source": "observed default; MCP server logs and cache of the Node-based CLI"
+    },
+    {
+      "id": "claude-desktop.app-data",
+      "tool": "Claude desktop",
+      "kind": "sessions",
+      "paths": ["~/Library/Application Support/Claude"],
+      "safety": "review",
+      "source": "observed default; app data incl. config, local agent and VM bundles",
+      "note": "Holds settings and local session data. Clean from inside the app."
+    },
+    {
+      "id": "claude-desktop.logs",
+      "tool": "Claude desktop",
+      "kind": "logs",
+      "paths": ["~/Library/Logs/Claude"],
+      "safety": "safe",
+      "cleanup": "children",
+      "minAgeDays": 7,
+      "source": "observed default; app and MCP server logs"
+    },
+    {
+      "id": "claude-desktop.updater",
+      "tool": "Claude desktop",
+      "kind": "cache",
+      "paths": ["~/Library/Caches/com.anthropic.claudefordesktop", "~/Library/Caches/com.anthropic.claudefordesktop.ShipIt"],
+      "safety": "safe",
+      "source": "observed default; app cache and downloaded updates"
+    },
+    {
+      "id": "codex.sessions",
+      "tool": "Codex",
+      "kind": "sessions",
+      "paths": ["~/.codex/sessions", "~/.codex/archived_sessions"],
+      "safety": "review",
+      "cleanup": "children",
+      "source": "Codex CLI docs/repo: rollout files under $CODEX_HOME/sessions (default ~/.codex)",
+      "note": "Used by codex resume. If CODEX_HOME is set elsewhere, add that path."
+    },
+    {
+      "id": "codex.logs",
+      "tool": "Codex",
+      "kind": "logs",
+      "paths": ["~/.codex/log"],
+      "safety": "safe",
+      "cleanup": "children",
+      "minAgeDays": 7,
+      "source": "Codex CLI repo: TUI log at $CODEX_HOME/log/codex-tui.log"
+    },
+    {
+      "id": "codex.worktrees",
+      "tool": "Codex",
+      "kind": "worktrees",
+      "paths": ["~/.codex/worktrees"],
+      "safety": "review",
+      "source": "guess; worktrees created by the Codex app",
+      "note": "Remove worktrees with git worktree remove so the repository stays consistent."
+    },
+    {
+      "id": "gemini-cli.tmp",
+      "tool": "Gemini CLI",
+      "kind": "sessions",
+      "paths": ["~/.gemini/tmp"],
+      "safety": "review",
+      "cleanup": "children",
+      "source": "Gemini CLI docs: checkpoints, chats and logs under ~/.gemini/tmp/<project hash>",
+      "note": "Holds saved chats and checkpoints."
+    },
+    {
+      "id": "antigravity.data",
+      "tool": "Antigravity",
+      "kind": "sessions",
+      "paths": ["~/.gemini/antigravity"],
+      "safety": "review",
+      "source": "observed default; conversations, brain and agent state",
+      "note": "Holds conversation history."
+    },
+    {
+      "id": "antigravity.app-caches",
+      "tool": "Antigravity",
+      "kind": "cache",
+      "paths": [
+        "~/Library/Application Support/Antigravity/Cache",
+        "~/Library/Application Support/Antigravity/CachedData",
+        "~/Library/Application Support/Antigravity/Code Cache",
+        "~/Library/Application Support/Antigravity/GPUCache"
+      ],
+      "safety": "safe",
+      "source": "observed default; Electron caches of the IDE, rebuilt on launch",
+      "note": "Quit the app first."
+    },
+    {
+      "id": "antigravity.workspace-storage",
+      "tool": "Antigravity",
+      "kind": "sessions",
+      "paths": ["~/Library/Application Support/Antigravity/User/workspaceStorage"],
+      "safety": "review",
+      "source": "observed default (VS Code layout); per-workspace state and agent history"
+    },
+    {
+      "id": "cursor.app-caches",
+      "tool": "Cursor",
+      "kind": "cache",
+      "paths": [
+        "~/Library/Application Support/Cursor/Cache",
+        "~/Library/Application Support/Cursor/CachedData",
+        "~/Library/Application Support/Cursor/CachedExtensionVSIXs",
+        "~/Library/Application Support/Cursor/Code Cache",
+        "~/Library/Application Support/Cursor/GPUCache",
+        "~/Library/Caches/com.todesktop.230313mzl4w4u92.ShipIt"
+      ],
+      "safety": "safe",
+      "source": "VS Code layout (Cursor is a VS Code fork); updater bundle id observed (guess)",
+      "note": "Quit Cursor first."
+    },
+    {
+      "id": "cursor.workspace-storage",
+      "tool": "Cursor",
+      "kind": "sessions",
+      "paths": ["~/Library/Application Support/Cursor/User/workspaceStorage"],
+      "safety": "review",
+      "source": "VS Code layout; per-workspace state incl. chat history",
+      "note": "Holds chat history per workspace."
+    },
+    {
+      "id": "cursor.worktrees",
+      "tool": "Cursor",
+      "kind": "worktrees",
+      "paths": ["~/.cursor/worktrees"],
+      "safety": "review",
+      "source": "guess; worktrees for parallel agents",
+      "note": "Remove worktrees with git worktree remove."
+    },
+    {
+      "id": "orca.workspaces",
+      "tool": "Orca",
+      "kind": "worktrees",
+      "paths": ["~/orca/workspaces"],
+      "safety": "review",
+      "source": "observed default; git worktrees Orca creates per task",
+      "note": "Remove finished workspaces from Orca so git metadata stays consistent."
+    },
+    {
+      "id": "orca.app-caches",
+      "tool": "Orca",
+      "kind": "cache",
+      "paths": [
+        "~/Library/Application Support/orca/Cache",
+        "~/Library/Application Support/orca/Code Cache",
+        "~/Library/Application Support/orca/GPUCache",
+        "~/Library/Caches/com.stablyai.orca.ShipIt",
+        "~/Library/Caches/orca-updater"
+      ],
+      "safety": "safe",
+      "source": "observed default; Electron caches and downloaded updates",
+      "note": "Quit Orca first."
+    },
+    {
+      "id": "xcode.derived-data",
+      "tool": "Xcode",
+      "kind": "build",
+      "paths": ["~/Library/Developer/Xcode/DerivedData"],
+      "safety": "safe",
+      "cleanup": "children",
+      "source": "Xcode default build location (Settings > Locations > Derived Data)",
+      "note": "Rebuilt on the next build."
+    },
+    {
+      "id": "xcode.device-support",
+      "tool": "Xcode",
+      "kind": "build",
+      "paths": ["~/Library/Developer/Xcode/iOS DeviceSupport", "~/Library/Developer/Xcode/watchOS DeviceSupport"],
+      "safety": "review",
+      "cleanup": "children",
+      "source": "observed default; symbols copied from connected devices",
+      "note": "Recreated when the device is connected again; slow to rebuild."
+    },
+    {
+      "id": "xcode.archives",
+      "tool": "Xcode",
+      "kind": "build",
+      "paths": ["~/Library/Developer/Xcode/Archives"],
+      "safety": "never",
+      "source": "Xcode default archive location",
+      "note": "Archives hold shipped builds and dSYMs. Never offered."
+    },
+    {
+      "id": "simulator.devices",
+      "tool": "iOS Simulator",
+      "kind": "simulator",
+      "paths": ["~/Library/Developer/CoreSimulator/Devices"],
+      "safety": "review",
+      "source": "CoreSimulator default device set",
+      "note": "Use xcrun simctl delete unavailable (or Xcode > Devices) instead of deleting folders."
+    },
+    {
+      "id": "simulator.caches",
+      "tool": "iOS Simulator",
+      "kind": "cache",
+      "paths": ["~/Library/Developer/CoreSimulator/Caches"],
+      "safety": "safe",
+      "cleanup": "children",
+      "source": "observed default; dyld and runtime caches, rebuilt on boot"
+    },
+    {
+      "id": "npm.cache",
+      "tool": "npm",
+      "kind": "cache",
+      "paths": ["~/.npm/_cacache"],
+      "safety": "safe",
+      "source": "npm docs: cache folder ~/.npm/_cacache on POSIX"
+    },
+    {
+      "id": "npm.logs",
+      "tool": "npm",
+      "kind": "logs",
+      "paths": ["~/.npm/_logs"],
+      "safety": "safe",
+      "cleanup": "children",
+      "source": "npm docs: debug logs in ~/.npm/_logs"
+    },
+    {
+      "id": "pnpm.store",
+      "tool": "pnpm",
+      "kind": "cache",
+      "paths": ["~/Library/pnpm/store"],
+      "safety": "review",
+      "source": "pnpm docs: default store-dir on macOS ~/Library/pnpm/store",
+      "note": "Use pnpm store prune; projects hard-link into the store."
+    },
+    {
+      "id": "pnpm.cache",
+      "tool": "pnpm",
+      "kind": "cache",
+      "paths": ["~/Library/Caches/pnpm"],
+      "safety": "safe",
+      "source": "pnpm docs: default cache-dir on macOS ~/Library/Caches/pnpm"
+    },
+    {
+      "id": "yarn.cache",
+      "tool": "Yarn",
+      "kind": "cache",
+      "paths": ["~/Library/Caches/Yarn", "~/.yarn/berry/cache"],
+      "safety": "safe",
+      "source": "Yarn classic: ~/Library/Caches/Yarn on macOS; Yarn berry global cache ~/.yarn/berry/cache"
+    },
+    {
+      "id": "bun.cache",
+      "tool": "Bun",
+      "kind": "cache",
+      "paths": ["~/.bun/install/cache"],
+      "safety": "safe",
+      "source": "Bun docs: global install cache ~/.bun/install/cache"
+    },
+    {
+      "id": "homebrew.cache",
+      "tool": "Homebrew",
+      "kind": "cache",
+      "paths": ["~/Library/Caches/Homebrew"],
+      "safety": "safe",
+      "cleanup": "children",
+      "source": "Homebrew docs: brew --cache default ~/Library/Caches/Homebrew on macOS",
+      "note": "brew cleanup does the same."
+    }
+  ],
+  "worktreeDiscovery": [
+    {
+      "id": "worktrees.stale-node-modules",
+      "tool": "Stale worktrees",
+      "roots": [
+        "~/orca/workspaces",
+        "~/.codex/worktrees",
+        "~/.cursor/worktrees",
+        "~/conductor/workspaces",
+        "~/workspace",
+        "~/Developer",
+        "~/Projects",
+        "~/code",
+        "~/src"
+      ],
+      "maxDepth": 4,
+      "staleDays": 14,
+      "safety": "safe",
+      "source": "git worktree layout: a linked worktree has a .git file pointing at <repo>/.git/worktrees/<name>; read directly, git is never run"
+    }
+  ]
+}
