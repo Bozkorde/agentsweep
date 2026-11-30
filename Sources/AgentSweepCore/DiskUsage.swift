@@ -48,7 +48,7 @@ public enum DiskUsage {
     ///   - root: absolute path. A symlink at the root itself is followed; nothing below is.
     ///   - bigFileThreshold: files at or above this size are listed in `bigFiles`.
     ///   - skipDirectoryNames: directory names not descended into (counted as 0).
-    public static func measure(_ root: String, bigFileThreshold: Int64 = 256 * 1024 * 1024,
+    public static func measure(_ root: String, bigFileThreshold: Int64 = 100 * 1024 * 1024,
                                skipDirectoryNames: Set<String> = []) -> Measurement {
         var m = Measurement(path: root, exists: false, bytes: 0, fileCount: 0, children: [], bigFiles: [],
                             multiLinked: [:], issues: [], latestModification: nil)
