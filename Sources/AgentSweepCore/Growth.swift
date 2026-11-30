@@ -5,6 +5,10 @@ public struct SnapshotSummary: Codable, Sendable, Hashable {
     public var date: Date
     public var tools: [String: Int64]
     public var totalBytes: Int64
+
+    public init(date: Date, tools: [String: Int64], totalBytes: Int64) {
+        self.date = date; self.tools = tools; self.totalBytes = totalBytes
+    }
 }
 
 /// Sizes of every root, every direct child and every big file from one scan (`nodes-latest.json`).
@@ -13,6 +17,7 @@ public struct NodeSnapshot: Codable, Sendable {
     public struct Node: Codable, Sendable, Hashable {
         public var bytes: Int64
         public var kind: NodeKind
+        public init(bytes: Int64, kind: NodeKind) { self.bytes = bytes; self.kind = kind }
     }
     public var date: Date
     /// Roots whose direct children were all recorded (a missing child then really is new).
@@ -59,8 +64,8 @@ public struct AlertThresholds: Sendable {
 }
 
 public enum GrowthDetector {
-    /// Compares two node snapshots. A parent is not reported when one of its reported
-    /// descendants explains at least 90% of its growth, so one runaway file gives one alert.
+    /// Compares two node snapshots. A folder is reported only for growth its reported
+    /// descendants don't explain, so one runaway file gives one alert, not one per parent.
     public static func alerts(previous: NodeSnapshot, current: NodeSnapshot,
                               thresholds: AlertThresholds = AlertThresholds()) -> [GrowthAlert] {
         let elapsed = current.date.timeIntervalSince(previous.date)
@@ -84,9 +89,15 @@ public enum GrowthDetector {
                                           previousBytes: old, currentBytes: node.bytes, bytesPerDay: rate,
                                           since: previous.date, detectedAt: current.date))
         }
-        let kept = candidates.filter { a in
-            !candidates.contains { d in
-                d.path != a.path && d.path.hasPrefix(a.path + "/") && Double(d.grownBytes) >= 0.9 * Double(a.grownBytes)
+        // Most specific first: a parent is kept only if its growth not explained by
+        // already-kept descendants still passes the thresholds on its own.
+        var kept: [GrowthAlert] = []
+        for a in candidates.sorted(by: { $0.path.count > $1.path.count }) {
+            let inside = kept.filter { $0.path.hasPrefix(a.path + "/") }
+            let maximal = inside.filter { d in !inside.contains { o in o.path != d.path && d.path.hasPrefix(o.path + "/") } }
+            let residual = a.grownBytes - maximal.reduce(0) { $0 + $1.grownBytes }
+            if residual >= thresholds.minimumGrowth, Double(residual) / days >= thresholds.bytesPerDay {
+                kept.append(a)
             }
         }
         return kept.sorted { $0.bytesPerDay > $1.bytesPerDay }
