@@ -12,56 +12,80 @@
       "id": "claude-code.projects",
       "tool": "Claude Code",
       "kind": "sessions",
-      "paths": ["~/.claude/projects"],
+      "paths": [
+        "~/.claude/projects"
+      ],
       "safety": "review",
       "cleanup": "children",
-      "source": "observed default; session transcripts (JSONL) per project, used by --resume",
-      "note": "Claude Code removes old transcripts itself after cleanupPeriodDays (settings.json). Lower that setting instead of deleting by hand."
+      "source": "docs: https://code.claude.com/docs/en/claude-directory (accessed 2026-11-30); transcripts (JSONL) per project, used by --resume",
+      "note": "Claude Code deletes transcripts older than cleanupPeriodDays (default 30) itself; lower that setting instead of deleting by hand. projects/<project>/memory/ holds auto memory: never delete it."
     },
     {
       "id": "claude-code.file-history",
       "tool": "Claude Code",
       "kind": "sessions",
-      "paths": ["~/.claude/file-history"],
+      "paths": [
+        "~/.claude/file-history"
+      ],
       "safety": "review",
-      "source": "observed default; file backups used to rewind edits",
-      "note": "Needed to rewind recent sessions."
+      "source": "docs: https://code.claude.com/docs/en/claude-directory (accessed 2026-11-30); pre-edit snapshots for checkpoint restore",
+      "note": "Needed to rewind past sessions; swept by cleanupPeriodDays."
     },
     {
       "id": "claude-code.shell-snapshots",
       "tool": "Claude Code",
       "kind": "cache",
-      "paths": ["~/.claude/shell-snapshots"],
+      "paths": [
+        "~/.claude/shell-snapshots"
+      ],
       "safety": "safe",
       "cleanup": "children",
       "minAgeDays": 7,
-      "source": "observed default; shell environment snapshots recreated per session"
+      "source": "docs: https://code.claude.com/docs/en/claude-directory (accessed 2026-11-30); removed on clean exit, leftovers are from crashes"
     },
     {
       "id": "claude-code.todos",
       "tool": "Claude Code",
       "kind": "sessions",
-      "paths": ["~/.claude/todos"],
+      "paths": [
+        "~/.claude/todos"
+      ],
       "safety": "safe",
       "cleanup": "children",
       "minAgeDays": 14,
-      "source": "observed default in older versions; per-session todo lists (guess for current versions)"
+      "source": "docs: https://code.claude.com/docs/en/claude-directory (accessed 2026-11-30); legacy folder, no longer written (current task lists live in ~/.claude/tasks)"
+    },
+    {
+      "id": "claude-code.tasks",
+      "tool": "Claude Code",
+      "kind": "sessions",
+      "paths": [
+        "~/.claude/tasks"
+      ],
+      "safety": "review",
+      "source": "docs: https://code.claude.com/docs/en/claude-directory (accessed 2026-11-30); current task lists",
+      "note": "Deleting loses live task lists."
     },
     {
       "id": "claude-code.debug",
       "tool": "Claude Code",
       "kind": "logs",
-      "paths": ["~/.claude/debug", "~/.claude/logs"],
+      "paths": [
+        "~/.claude/debug",
+        "~/.claude/logs"
+      ],
       "safety": "safe",
       "cleanup": "children",
       "minAgeDays": 7,
-      "source": "guess; debug logs written with --debug in some versions"
+      "source": "docs: https://code.claude.com/docs/en/claude-directory (accessed 2026-11-30) lists debug/ (swept by cleanupPeriodDays); ~/.claude/logs is a guess"
     },
     {
       "id": "claude-code.cli-cache",
       "tool": "Claude Code",
       "kind": "logs",
-      "paths": ["~/Library/Caches/claude-cli-nodejs"],
+      "paths": [
+        "~/Library/Caches/claude-cli-nodejs"
+      ],
       "safety": "safe",
       "cleanup": "children",
       "minAgeDays": 7,
@@ -71,7 +95,9 @@
       "id": "claude-desktop.app-data",
       "tool": "Claude desktop",
       "kind": "sessions",
-      "paths": ["~/Library/Application Support/Claude"],
+      "paths": [
+        "~/Library/Application Support/Claude"
+      ],
       "safety": "review",
       "source": "observed default; app data incl. config, local agent and VM bundles",
       "note": "Holds settings and local session data. Clean from inside the app."
@@ -80,7 +106,9 @@
       "id": "claude-desktop.logs",
       "tool": "Claude desktop",
       "kind": "logs",
-      "paths": ["~/Library/Logs/Claude"],
+      "paths": [
+        "~/Library/Logs/Claude"
+      ],
       "safety": "safe",
       "cleanup": "children",
       "minAgeDays": 7,
@@ -90,7 +118,10 @@
       "id": "claude-desktop.updater",
       "tool": "Claude desktop",
       "kind": "cache",
-      "paths": ["~/Library/Caches/com.anthropic.claudefordesktop", "~/Library/Caches/com.anthropic.claudefordesktop.ShipIt"],
+      "paths": [
+        "~/Library/Caches/com.anthropic.claudefordesktop",
+        "~/Library/Caches/com.anthropic.claudefordesktop.ShipIt"
+      ],
       "safety": "safe",
       "source": "observed default; app cache and downloaded updates"
     },
@@ -98,27 +129,34 @@
       "id": "codex.sessions",
       "tool": "Codex",
       "kind": "sessions",
-      "paths": ["~/.codex/sessions", "~/.codex/archived_sessions"],
+      "paths": [
+        "~/.codex/sessions",
+        "~/.codex/archived_sessions"
+      ],
       "safety": "review",
       "cleanup": "children",
-      "source": "Codex CLI docs/repo: rollout files under $CODEX_HOME/sessions (default ~/.codex)",
+      "source": "unconfirmed: observed default and third-party write-ups ($CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl, CODEX_HOME defaults to ~/.codex); not stated in the official repo docs as of 2026-11-30",
       "note": "Used by codex resume. If CODEX_HOME is set elsewhere, add that path."
     },
     {
       "id": "codex.logs",
       "tool": "Codex",
       "kind": "logs",
-      "paths": ["~/.codex/log"],
+      "paths": [
+        "~/.codex/log"
+      ],
       "safety": "safe",
       "cleanup": "children",
       "minAgeDays": 7,
-      "source": "Codex CLI repo: TUI log at $CODEX_HOME/log/codex-tui.log"
+      "source": "unconfirmed: third-party write-ups mention $CODEX_HOME/log/codex-tui.log; may be opt-in (2026-11-30)"
     },
     {
       "id": "codex.worktrees",
       "tool": "Codex",
       "kind": "worktrees",
-      "paths": ["~/.codex/worktrees"],
+      "paths": [
+        "~/.codex/worktrees"
+      ],
       "safety": "review",
       "source": "guess; worktrees created by the Codex app",
       "note": "Remove worktrees with git worktree remove so the repository stays consistent."
@@ -127,17 +165,21 @@
       "id": "gemini-cli.tmp",
       "tool": "Gemini CLI",
       "kind": "sessions",
-      "paths": ["~/.gemini/tmp"],
+      "paths": [
+        "~/.gemini/tmp"
+      ],
       "safety": "review",
       "cleanup": "children",
-      "source": "Gemini CLI docs: checkpoints, chats and logs under ~/.gemini/tmp/<project hash>",
+      "source": "docs: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/checkpointing.md (accessed 2026-11-30) for checkpoints under ~/.gemini/tmp/<project_hash>; chats/logs there are observed, unconfirmed",
       "note": "Holds saved chats and checkpoints."
     },
     {
       "id": "antigravity.data",
       "tool": "Antigravity",
       "kind": "sessions",
-      "paths": ["~/.gemini/antigravity"],
+      "paths": [
+        "~/.gemini/antigravity"
+      ],
       "safety": "review",
       "source": "observed default; conversations, brain and agent state",
       "note": "Holds conversation history."
@@ -160,7 +202,9 @@
       "id": "antigravity.workspace-storage",
       "tool": "Antigravity",
       "kind": "sessions",
-      "paths": ["~/Library/Application Support/Antigravity/User/workspaceStorage"],
+      "paths": [
+        "~/Library/Application Support/Antigravity/User/workspaceStorage"
+      ],
       "safety": "review",
       "source": "observed default (VS Code layout); per-workspace state and agent history"
     },
@@ -184,16 +228,31 @@
       "id": "cursor.workspace-storage",
       "tool": "Cursor",
       "kind": "sessions",
-      "paths": ["~/Library/Application Support/Cursor/User/workspaceStorage"],
+      "paths": [
+        "~/Library/Application Support/Cursor/User/workspaceStorage"
+      ],
       "safety": "review",
-      "source": "VS Code layout; per-workspace state incl. chat history",
+      "source": "unconfirmed: VS Code layout, confirmed by users on forum.cursor.com (2026-11-30)",
       "note": "Holds chat history per workspace."
+    },
+    {
+      "id": "cursor.global-storage",
+      "tool": "Cursor",
+      "kind": "sessions",
+      "paths": [
+        "~/Library/Application Support/Cursor/User/globalStorage"
+      ],
+      "safety": "review",
+      "source": "unconfirmed: VS Code layout; forum.cursor.com reports state.vscdb here growing to tens of GB (2026-11-30)",
+      "note": "Holds settings and chat state. Never cleaned by AgentSweep."
     },
     {
       "id": "cursor.worktrees",
       "tool": "Cursor",
       "kind": "worktrees",
-      "paths": ["~/.cursor/worktrees"],
+      "paths": [
+        "~/.cursor/worktrees"
+      ],
       "safety": "review",
       "source": "guess; worktrees for parallel agents",
       "note": "Remove worktrees with git worktree remove."
@@ -202,7 +261,9 @@
       "id": "orca.workspaces",
       "tool": "Orca",
       "kind": "worktrees",
-      "paths": ["~/orca/workspaces"],
+      "paths": [
+        "~/orca/workspaces"
+      ],
       "safety": "review",
       "source": "observed default; git worktrees Orca creates per task",
       "note": "Remove finished workspaces from Orca so git metadata stays consistent."
@@ -226,17 +287,22 @@
       "id": "xcode.derived-data",
       "tool": "Xcode",
       "kind": "build",
-      "paths": ["~/Library/Developer/Xcode/DerivedData"],
+      "paths": [
+        "~/Library/Developer/Xcode/DerivedData"
+      ],
       "safety": "safe",
       "cleanup": "children",
-      "source": "Xcode default build location (Settings > Locations > Derived Data)",
+      "source": "Xcode default (Settings > Locations > Derived Data); no Apple doc page found, unconfirmed (2026-11-30)",
       "note": "Rebuilt on the next build."
     },
     {
       "id": "xcode.device-support",
       "tool": "Xcode",
       "kind": "build",
-      "paths": ["~/Library/Developer/Xcode/iOS DeviceSupport", "~/Library/Developer/Xcode/watchOS DeviceSupport"],
+      "paths": [
+        "~/Library/Developer/Xcode/iOS DeviceSupport",
+        "~/Library/Developer/Xcode/watchOS DeviceSupport"
+      ],
       "safety": "review",
       "cleanup": "children",
       "source": "observed default; symbols copied from connected devices",
@@ -246,7 +312,9 @@
       "id": "xcode.archives",
       "tool": "Xcode",
       "kind": "build",
-      "paths": ["~/Library/Developer/Xcode/Archives"],
+      "paths": [
+        "~/Library/Developer/Xcode/Archives"
+      ],
       "safety": "never",
       "source": "Xcode default archive location",
       "note": "Archives hold shipped builds and dSYMs. Never offered."
@@ -255,16 +323,20 @@
       "id": "simulator.devices",
       "tool": "iOS Simulator",
       "kind": "simulator",
-      "paths": ["~/Library/Developer/CoreSimulator/Devices"],
+      "paths": [
+        "~/Library/Developer/CoreSimulator/Devices"
+      ],
       "safety": "review",
-      "source": "CoreSimulator default device set",
+      "source": "CoreSimulator default device set; Apple developer forums, unconfirmed in Apple docs (2026-11-30)",
       "note": "Use xcrun simctl delete unavailable (or Xcode > Devices) instead of deleting folders."
     },
     {
       "id": "simulator.caches",
       "tool": "iOS Simulator",
       "kind": "cache",
-      "paths": ["~/Library/Developer/CoreSimulator/Caches"],
+      "paths": [
+        "~/Library/Developer/CoreSimulator/Caches"
+      ],
       "safety": "safe",
       "cleanup": "children",
       "source": "observed default; dyld and runtime caches, rebuilt on boot"
@@ -273,60 +345,75 @@
       "id": "npm.cache",
       "tool": "npm",
       "kind": "cache",
-      "paths": ["~/.npm/_cacache"],
+      "paths": [
+        "~/.npm/_cacache"
+      ],
       "safety": "safe",
-      "source": "npm docs: cache folder ~/.npm/_cacache on POSIX"
+      "source": "docs: https://docs.npmjs.com/cli/v10/using-npm/config (cache defaults to ~/.npm on POSIX; _cacache subfolder observed), accessed 2026-11-30"
     },
     {
       "id": "npm.logs",
       "tool": "npm",
       "kind": "logs",
-      "paths": ["~/.npm/_logs"],
+      "paths": [
+        "~/.npm/_logs"
+      ],
       "safety": "safe",
       "cleanup": "children",
-      "source": "npm docs: debug logs in ~/.npm/_logs"
+      "source": "docs: https://docs.npmjs.com/cli/v10/using-npm/config (logs-dir defaults to _logs in the cache), accessed 2026-11-30"
     },
     {
       "id": "pnpm.store",
       "tool": "pnpm",
       "kind": "cache",
-      "paths": ["~/Library/pnpm/store"],
+      "paths": [
+        "~/Library/pnpm/store"
+      ],
       "safety": "review",
-      "source": "pnpm docs: default store-dir on macOS ~/Library/pnpm/store",
-      "note": "Use pnpm store prune; projects hard-link into the store."
+      "source": "docs: https://pnpm.io/settings/store (default store-dir on macOS), accessed 2026-11-30",
+      "note": "Use pnpm store prune. Projects hard-link into the store, so moving it frees less than its size."
     },
     {
       "id": "pnpm.cache",
       "tool": "pnpm",
       "kind": "cache",
-      "paths": ["~/Library/Caches/pnpm"],
+      "paths": [
+        "~/Library/Caches/pnpm"
+      ],
       "safety": "safe",
-      "source": "pnpm docs: default cache-dir on macOS ~/Library/Caches/pnpm"
+      "source": "docs: https://pnpm.io/settings/other (default cache-dir on macOS), accessed 2026-11-30"
     },
     {
       "id": "yarn.cache",
       "tool": "Yarn",
       "kind": "cache",
-      "paths": ["~/Library/Caches/Yarn", "~/.yarn/berry/cache"],
+      "paths": [
+        "~/Library/Caches/Yarn",
+        "~/.yarn/berry/cache"
+      ],
       "safety": "safe",
-      "source": "Yarn classic: ~/Library/Caches/Yarn on macOS; Yarn berry global cache ~/.yarn/berry/cache"
+      "source": "Yarn berry docs: https://yarnpkg.com/configuration/yarnrc (globalFolder ~/.yarn/berry), accessed 2026-11-30; Yarn classic ~/Library/Caches/Yarn is observed (yarn cache dir), unconfirmed"
     },
     {
       "id": "bun.cache",
       "tool": "Bun",
       "kind": "cache",
-      "paths": ["~/.bun/install/cache"],
+      "paths": [
+        "~/.bun/install/cache"
+      ],
       "safety": "safe",
-      "source": "Bun docs: global install cache ~/.bun/install/cache"
+      "source": "docs: https://bun.sh/docs/install/cache, accessed 2026-11-30"
     },
     {
       "id": "homebrew.cache",
       "tool": "Homebrew",
       "kind": "cache",
-      "paths": ["~/Library/Caches/Homebrew"],
+      "paths": [
+        "~/Library/Caches/Homebrew"
+      ],
       "safety": "safe",
       "cleanup": "children",
-      "source": "Homebrew docs: brew --cache default ~/Library/Caches/Homebrew on macOS",
+      "source": "docs: https://docs.brew.sh/Manpage (HOMEBREW_CACHE), accessed 2026-11-30",
       "note": "brew cleanup does the same."
     }
   ],
