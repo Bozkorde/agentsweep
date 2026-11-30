@@ -12,10 +12,17 @@ public struct CleanupItem: Codable, Sendable, Hashable, Identifiable {
     public var bytes: Int64
     public var latestModification: Date?
     public var reason: String?
+
+    public init(id: String, ruleID: String, tool: String, kind: ResidueKind, path: String, root: String,
+                bytes: Int64, latestModification: Date?, reason: String?) {
+        self.id = id; self.ruleID = ruleID; self.tool = tool; self.kind = kind; self.path = path
+        self.root = root; self.bytes = bytes; self.latestModification = latestModification; self.reason = reason
+    }
 }
 
 public struct CleanupPlan: Codable, Sendable {
     public var items: [CleanupItem]
+    public init(items: [CleanupItem]) { self.items = items }
     public var totalBytes: Int64 { items.reduce(0) { $0 + $1.bytes } }
 }
 
