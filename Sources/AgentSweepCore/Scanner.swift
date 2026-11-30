@@ -50,7 +50,7 @@ public struct ScanOptions: Sendable {
     public var now: Date
     public var maxConcurrency: Int
 
-    public init(bigFileThreshold: Int64 = 256 * 1024 * 1024, now: Date = Date(),
+    public init(bigFileThreshold: Int64 = 100 * 1024 * 1024, now: Date = Date(),
                 maxConcurrency: Int = ProcessInfo.processInfo.activeProcessorCount) {
         self.bigFileThreshold = bigFileThreshold; self.now = now; self.maxConcurrency = max(1, maxConcurrency)
     }

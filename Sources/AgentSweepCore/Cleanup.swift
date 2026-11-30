@@ -105,6 +105,10 @@ public struct CleanupOutcome: Codable, Sendable, Hashable {
     public var bytes: Int64
     public var status: Status
     public var detail: String?
+
+    public init(id: String, path: String, bytes: Int64, status: Status, detail: String?) {
+        self.id = id; self.path = path; self.bytes = bytes; self.status = status; self.detail = detail
+    }
 }
 
 /// Executes a cleanup plan. Dry run unless told otherwise; even then only items whose ids
