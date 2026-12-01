@@ -64,13 +64,18 @@ public struct AlertThresholds: Sendable {
 }
 
 public enum GrowthDetector {
+    /// Shortest period a rate is computed over (seconds).
+    public static let minimumPeriod: TimeInterval = 3600
+
     /// Compares two node snapshots. A folder is reported only for growth its reported
     /// descendants don't explain, so one runaway file gives one alert, not one per parent.
     public static func alerts(previous: NodeSnapshot, current: NodeSnapshot,
                               thresholds: AlertThresholds = AlertThresholds()) -> [GrowthAlert] {
         let elapsed = current.date.timeIntervalSince(previous.date)
         guard elapsed > 0 else { return [] }
-        let days = elapsed / 86_400
+        // Floor the period at one hour: two scans seconds apart must not turn a normal
+        // build or install burst into a "terabytes per day" rate.
+        let days = max(elapsed, minimumPeriod) / 86_400
         var candidates: [GrowthAlert] = []
         for (path, node) in current.nodes {
             let old: Int64
