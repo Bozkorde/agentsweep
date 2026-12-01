@@ -53,6 +53,22 @@ final class GrowthTests: XCTestCase {
                        ["/r/a", "/r/b"])
     }
 
+    func testShortIntervalDoesNotInflateRate() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let mib: Int64 = 1024 * 1024
+        let before = NodeSnapshot(date: t0, coveredRoots: ["/r"],
+                                  nodes: ["/r": .init(bytes: 10 * mib, kind: .root)])
+        let after = NodeSnapshot(date: t0.addingTimeInterval(60), coveredRoots: ["/r"],
+                                 nodes: ["/r": .init(bytes: 210 * mib, kind: .root)])
+        let alerts = GrowthDetector.alerts(previous: before, current: after)  // default thresholds
+        XCTAssertEqual(alerts.count, 1)
+        // +200 MiB is rated over one hour (4.7 GiB/day), not over 60 s (281 GiB/day).
+        XCTAssertEqual(alerts.first?.bytesPerDay ?? 0, Double(200 * mib) * 24, accuracy: 1)
+        let small = NodeSnapshot(date: t0.addingTimeInterval(60), coveredRoots: ["/r"],
+                                 nodes: ["/r": .init(bytes: 40 * mib, kind: .root)])
+        XCTAssertEqual(GrowthDetector.alerts(previous: before, current: small), [], "+30 MiB is below the minimum growth")
+    }
+
     func testNodesPresentAtAllLevels() throws {
         try home.file("Library/Logs/runaway/runaway.log", kib: 300)
         let nodes = NodeSnapshot(scan: scan(at: Date()))
