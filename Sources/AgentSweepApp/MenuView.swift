@@ -78,8 +78,10 @@ struct MenuContentView: View {
 
     @ViewBuilder
     private func weekly(_ g: ToolGrowth?) -> some View {
-        if let d = g?.weekDelta, d != 0 {
-            Text("\(Format.signed(d))/wk").font(.caption).monospacedDigit()
+        if let d = g?.weekDelta, d != 0, let days = g?.weekPeriodDays {
+            // Label with the real period until a week of history exists.
+            let period = days >= 6.5 ? "wk" : days >= 1 ? String(format: "%.0fd", days) : String(format: "%.0fh", max(1, days * 24))
+            Text("\(Format.signed(d))/\(period)").font(.caption).monospacedDigit()
                 .foregroundStyle(d > 0 ? Color.red : Color.green)
         }
     }
