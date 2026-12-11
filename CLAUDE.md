@@ -12,4 +12,4 @@ Brain page: ~/workspace/brain/projects/agentsweep.md (status, decisions, `## Val
 - No personal data in the repo: no real user names, absolute home paths, machine names or emails in code, tests, docs or fixtures. Paths are written relative to `~` / `$HOME`.
 - Agent path rules live in one data file (e.g. `Sources/AgentSweepCore/Rules/agents.json`) so contributors can add tools without code changes; each rule cites where the path comes from (tool docs or observed default) in a comment field.
 - English for code, README and docs; README may add a Turkish section.
-- Commit locally after each milestone. Do not create a GitHub repo or push anywhere: publishing needs the owner's OK.
+- Workflow (owner decision 2026-12-11): private GitHub repo `Bozkorde/agentsweep`. Each task works on its own branch and opens a PR; CI runs the Validate commands. Do not make the repo public and do not merge into main: publishing and merge stay with the owner/Abidin.
