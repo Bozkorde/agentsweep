@@ -24,6 +24,27 @@ public struct CleanupPlan: Codable, Sendable {
     public var items: [CleanupItem]
     public init(items: [CleanupItem]) { self.items = items }
     public var totalBytes: Int64 { items.reduce(0) { $0 + $1.bytes } }
+    public var allIDs: Set<String> { Set(items.map(\.id)) }
+
+    /// Count and size of the plan's items whose ids are in `ids` (unknown ids are ignored).
+    public func selection(_ ids: Set<String>) -> (count: Int, bytes: Int64) {
+        let picked = items.filter { ids.contains($0.id) }
+        return (picked.count, picked.reduce(0) { $0 + $1.bytes })
+    }
+}
+
+/// What a cleanup run did: items moved to the Trash, and the ones that were not.
+public struct CleanupSummary: Sendable, Equatable {
+    public var movedCount: Int
+    public var movedBytes: Int64
+    public var notMoved: [CleanupOutcome]
+
+    public init(_ outcomes: [CleanupOutcome]) {
+        let moved = outcomes.filter { $0.status == .trashed }
+        movedCount = moved.count
+        movedBytes = moved.reduce(0) { $0 + $1.bytes }
+        notMoved = outcomes.filter { $0.status != .trashed }
+    }
 }
 
 /// Builds the cleanup list from a scan: only `safe` rules, only items with data,
