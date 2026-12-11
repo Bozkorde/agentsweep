@@ -1,0 +1,72 @@
+# Runs the Validate commands from the project's checklist.
+# Linux job: the always-greps (cheap). macOS job: build, tests and the
+# fixture-scan-vs-du check (SwiftUI app target and FileManager.trashItem need macOS).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Always-greps
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No personal data in tracked files
+        run: |
+          owner="$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          if git grep -nIE "/Users/[a-z]|${owner}|@gmail\.com"; then
+            echo "::error::Personal data found in tracked files"; exit 1
+          fi
+
+      - name: No network code
+        run: |
+          if grep -rnE "URLSession|NWConnection|URLRequest|curl" Sources/; then
+            echo "::error::Network code found in Sources/"; exit 1
+          fi
+
+      - name: No permanent delete
+        run: |
+          if grep -rnE "removeItem|unlink\(|rm -rf" Sources/; then
+            echo "::error::Permanent delete found in Sources/ (cleanup must use trashItem)"; exit 1
+          fi
+
+      - name: Tests never touch the real home
+        run: |
+          if grep -rn "homeDirectoryForCurrentUser\|NSHomeDirectory" Tests/; then
+            echo "::error::Tests reference the real home folder"; exit 1
+          fi
+
+  build:
+    name: Build, test, fixture scan
+    needs: checks
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          swift --version
+          xcode-select -p
+          ls -d /Applications/Xcode* || true
+
+      - name: swift build
+        run: swift build
+
+      - name: swift test
+        run: swift test
+
+      - name: Fixture scan vs du (temp fake home)
+        run: Tests/Fixtures/make_fake_home.sh --check
