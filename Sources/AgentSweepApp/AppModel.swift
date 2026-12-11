@@ -1,4 +1,5 @@
 import AgentSweepCore
+import AppKit
 import Foundation
 import SwiftUI
 
@@ -11,6 +12,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var isScanning = false
     @Published private(set) var lastError: String?
     @Published private(set) var lastOutcomes: [CleanupOutcome] = []
+    /// Paths excluded from fast-growth alerts (stored in `ignored.json` next to the snapshots).
+    @Published private(set) var ignored: [String] = []
 
     let engine: AgentSweepEngine?
     let scanInterval: TimeInterval
@@ -27,16 +30,49 @@ final class AppModel: ObservableObject {
             engine = nil
             lastError = String(describing: error)
         }
-        if let engine { alerts = ((try? engine.store.alerts()) ?? []).reversed() }
+        if let engine {
+            alerts = ((try? engine.store.alerts()) ?? []).reversed()
+            ignored = (try? engine.store.ignoredPaths()) ?? []
+        }
     }
 
     var home: HomeContext? { engine?.home }
 
-    /// Alerts from the last 7 days, newest first.
+    /// Alerts from the last 7 days that are not ignored, newest first.
     var recentAlerts: [GrowthAlert] {
         let cutoff = Date().addingTimeInterval(-7 * 86_400)
-        return alerts.filter { $0.detectedAt >= cutoff }
+        return alerts.filter { $0.detectedAt >= cutoff && !IgnoreList.matches($0.path, in: ignored) }
     }
+
+    /// Stops alerting about `path` (and everything inside it). The file itself is not touched.
+    func ignore(_ path: String) {
+        guard let engine else { return }
+        do { ignored = try engine.store.ignore(path) } catch { lastError = String(describing: error) }
+    }
+
+    func stopIgnoring(_ path: String) {
+        guard let engine else { return }
+        do { ignored = try engine.store.unignore(path) } catch { lastError = String(describing: error) }
+    }
+
+    /// Selects the item in Finder; if it is gone, opens the nearest folder that still exists.
+    func revealInFinder(_ path: String) {
+        var p = path
+        while !FileManager.default.fileExists(atPath: p), p != "/" { p = (p as NSString).deletingLastPathComponent }
+        if p == path {
+            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: p)])
+        } else {
+            NSWorkspace.shared.open(URL(fileURLWithPath: p, isDirectory: true))
+        }
+    }
+
+    /// Opens the Trash that cleanup moved items to (the fake home's `.Trash` with AGENTSWEEP_HOME).
+    func openTrash() {
+        guard let url = home?.trashURL else { return }
+        NSWorkspace.shared.open(url)
+    }
+
+    func clearOutcomes() { lastOutcomes = [] }
 
     func start() {
         guard timerTask == nil else { return }

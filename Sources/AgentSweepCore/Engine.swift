@@ -53,7 +53,7 @@ public struct AgentSweepEngine: Sendable {
 public enum Format {
     /// Human size, 1000-based like Finder.
     public static func bytes(_ b: Int64) -> String {
-        ByteCountFormatter.string(fromByteCount: b, countStyle: .file)
+        b == 0 ? "0 KB" : ByteCountFormatter.string(fromByteCount: b, countStyle: .file)
     }
 
     public static func signed(_ b: Int64) -> String {

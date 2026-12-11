@@ -6,6 +6,7 @@ struct MenuContentView: View {
     @ObservedObject var model: AppModel
     var openCleanup: () -> Void = {}
     var quit: () -> Void = {}
+    @State private var showIgnored = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -14,6 +15,7 @@ struct MenuContentView: View {
                 Label(error, systemImage: "exclamationmark.octagon").foregroundStyle(.red).font(.caption)
             }
             if !model.recentAlerts.isEmpty { alertsSection }
+            if !model.ignored.isEmpty { ignoredSection }
             if let scan = model.scan {
                 toolsSection(scan)
                 topItemsSection(scan)
@@ -46,13 +48,20 @@ struct MenuContentView: View {
     }
 
     private var alertsSection: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             sectionTitle("Fast growth", systemImage: "exclamationmark.triangle.fill", color: .orange)
             ForEach(model.recentAlerts.prefix(3)) { a in
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(display(a.path)).font(.callout).lineLimit(1).truncationMode(.middle)
                     Text("\(Format.signed(a.grownBytes)) · \(Format.bytes(Int64(a.bytesPerDay)))/day · \(a.detectedAt.formatted(date: .abbreviated, time: .shortened))")
-                        .font(.caption).foregroundStyle(.orange)
+                        .font(.caption).foregroundStyle(.secondary)
+                    HStack(spacing: 14) {
+                        Button("Show in Finder") { model.revealInFinder(a.path) }
+                        Button("Ignore this path") { model.ignore(a.path) }
+                            .help("Stop alerting about this path. The file itself is not touched.")
+                    }
+                    .buttonStyle(.link)
+                    .font(.caption)
                 }
             }
         }
@@ -61,28 +70,79 @@ struct MenuContentView: View {
         .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 6))
     }
 
-    private func toolsSection(_ scan: ScanResult) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            sectionTitle("By tool", systemImage: "square.stack.3d.up", color: .secondary)
-            ForEach(scan.tools.prefix(10), id: \.tool) { t in
-                HStack {
-                    Text(t.tool)
-                    Spacer()
-                    weekly(model.growth[t.tool])
-                    Text(Format.bytes(t.bytes)).monospacedDigit().frame(minWidth: 70, alignment: .trailing)
+    /// "Ignored (n)" with a way to undo each ignore. Shown even when no alert is left.
+    private var ignoredSection: some View {
+        DisclosureGroup(isExpanded: $showIgnored) {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(model.ignored, id: \.self) { p in
+                    HStack {
+                        Text(display(p)).lineLimit(1).truncationMode(.middle)
+                        Spacer()
+                        Button("Stop ignoring") { model.stopIgnoring(p) }.buttonStyle(.link)
+                    }
                 }
-                .font(.callout)
+            }
+            .padding(.top, 2)
+        } label: {
+            Text("Ignored (\(model.ignored.count))").foregroundStyle(.secondary)
+        }
+        .font(.caption)
+    }
+
+    private func toolsSection(_ scan: ScanResult) -> some View {
+        let tools = Array(scan.tools.prefix(10))
+        let largest = max(tools.map(\.bytes).max() ?? 1, 1)
+        let total = max(scan.totalBytes, 1)
+        return VStack(alignment: .leading, spacing: 5) {
+            sectionTitle("By tool", systemImage: "square.stack.3d.up", color: .secondary)
+            ForEach(tools, id: \.tool) { t in
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(t.tool)
+                        Spacer()
+                        weekly(model.growth[t.tool]).frame(width: 104, alignment: .trailing)
+                        Text(Format.bytes(t.bytes)).monospacedDigit().frame(width: 70, alignment: .trailing)
+                    }
+                    .font(.callout)
+                    shareBar(t.bytes, largest: largest)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityValue("\(Int((Double(t.bytes) / Double(total) * 100).rounded())) percent of the total")
             }
         }
     }
+
+    /// Bar length is relative to the largest tool, so smaller tools stay readable; any
+    /// non-empty tool gets at least a sliver.
+    private func shareBar(_ bytes: Int64, largest: Int64) -> some View {
+        let width = Self.barWidth
+        let fill = bytes > 0 ? max(3, width * CGFloat(Double(bytes) / Double(largest))) : 0
+        return ZStack(alignment: .leading) {
+            Capsule().fill(Color.secondary.opacity(0.18)).frame(width: width)
+            Capsule().fill(Color.accentColor.opacity(0.75)).frame(width: fill)
+        }
+        .frame(width: width, height: 3)
+        .accessibilityHidden(true)
+    }
+
+    /// Inner width of the menu (380 minus 2 × 14 padding).
+    private static let barWidth: CGFloat = 352
 
     @ViewBuilder
     private func weekly(_ g: ToolGrowth?) -> some View {
         if let d = g?.weekDelta, d != 0, let days = g?.weekPeriodDays {
             // Label with the real period until a week of history exists.
             let period = days >= 6.5 ? "wk" : days >= 1 ? String(format: "%.0fd", days) : String(format: "%.0fh", max(1, days * 24))
-            Text("\(Format.signed(d))/\(period)").font(.caption).monospacedDigit()
-                .foregroundStyle(d > 0 ? Color.red : Color.green)
+            // The arrow carries the direction; colour only repeats it.
+            HStack(spacing: 2) {
+                Image(systemName: d > 0 ? "arrow.up" : "arrow.down").imageScale(.small)
+                    .foregroundStyle(d > 0 ? Color.red : Color.green)
+                Text("\(Format.signed(d))/\(period)").monospacedDigit().foregroundStyle(.secondary)
+            }
+            .font(.caption)
+            .accessibilityLabel("\(d > 0 ? "grew" : "shrank") \(Format.bytes(abs(d))) in \(period)")
+        } else {
+            Text("–").font(.caption).foregroundStyle(.tertiary).accessibilityLabel("no growth data yet")
         }
     }
 
