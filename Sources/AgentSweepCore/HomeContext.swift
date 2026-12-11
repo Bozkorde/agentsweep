@@ -33,6 +33,12 @@ public struct HomeContext: Sendable {
         isRealHome ? SystemTrasher() : DirectoryTrasher(directory: home.appendingPathComponent(".Trash", isDirectory: true))
     }
 
+    /// The Trash folder cleanup moves items to: the user's Trash for the real home, `<home>/.Trash` otherwise.
+    public var trashURL: URL {
+        if isRealHome, let t = FileManager.default.urls(for: .trashDirectory, in: .userDomainMask).first { return t }
+        return home.appendingPathComponent(".Trash", isDirectory: true)
+    }
+
     /// Turns `~/x` into `<home>/x`. Absolute paths are returned only for the real home.
     public func resolve(_ pattern: String) -> String? {
         if pattern == "~" { return home.path }

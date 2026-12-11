@@ -69,8 +69,11 @@ public enum GrowthDetector {
 
     /// Compares two node snapshots. A folder is reported only for growth its reported
     /// descendants don't explain, so one runaway file gives one alert, not one per parent.
+    /// Paths in `ignoring` (and everything inside them) are never reported, but their growth
+    /// still counts as explained, so ignoring a runaway file does not make its folder alert instead.
     public static func alerts(previous: NodeSnapshot, current: NodeSnapshot,
-                              thresholds: AlertThresholds = AlertThresholds()) -> [GrowthAlert] {
+                              thresholds: AlertThresholds = AlertThresholds(),
+                              ignoring: [String] = []) -> [GrowthAlert] {
         let elapsed = current.date.timeIntervalSince(previous.date)
         guard elapsed > 0 else { return [] }
         // Floor the period at one hour: two scans seconds apart must not turn a normal
@@ -105,13 +108,20 @@ public enum GrowthDetector {
                 kept.append(a)
             }
         }
-        return kept.sorted { $0.bytesPerDay > $1.bytesPerDay }
+        return kept.filter { !IgnoreList.matches($0.path, in: ignoring) }.sorted { $0.bytesPerDay > $1.bytesPerDay }
     }
 
     static func parentPath(_ p: String) -> String { (p as NSString).deletingLastPathComponent }
 
     static func alertID(path: String, at date: Date) -> String {
         StableID.make(path + "|" + String(Int(date.timeIntervalSince1970)))
+    }
+}
+
+/// Paths the user chose not to be alerted about. Matching covers the path and everything inside it.
+public enum IgnoreList {
+    public static func matches(_ path: String, in ignored: [String]) -> Bool {
+        ignored.contains { path == $0 || path.hasPrefix($0 + "/") }
     }
 }
 

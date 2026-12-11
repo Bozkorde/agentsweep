@@ -174,7 +174,8 @@ func runGrowth(_ o: Options) throws {
 
 func runAlerts(_ o: Options) throws {
     let engine = try makeEngine(o)
-    let alerts = try engine.store.alerts()
+    let ignored = try engine.store.ignoredPaths()
+    let alerts = try engine.store.alerts().filter { !IgnoreList.matches($0.path, in: ignored) }
     if o.json { return try printJSON(alerts) }
     if alerts.isEmpty { print("No fast-growth alerts."); return }
     print("FAST-GROWTH ALERTS (threshold \(o.thresholdGBPerDay) GB/day at scan time)")

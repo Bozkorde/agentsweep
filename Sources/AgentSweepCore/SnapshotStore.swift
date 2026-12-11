@@ -12,6 +12,7 @@ public struct SnapshotStore: Sendable {
     var historyURL: URL { directory.appendingPathComponent("history.json") }
     var nodesURL: URL { directory.appendingPathComponent("nodes-latest.json") }
     var alertsURL: URL { directory.appendingPathComponent("alerts.json") }
+    var ignoredURL: URL { directory.appendingPathComponent("ignored.json") }
 
     static let encoder: JSONEncoder = {
         let e = JSONEncoder()
@@ -39,6 +40,27 @@ public struct SnapshotStore: Sendable {
     public func latestNodes() throws -> NodeSnapshot? { try read(NodeSnapshot.self, nodesURL) }
     public func alerts() throws -> [GrowthAlert] { try read([GrowthAlert].self, alertsURL) ?? [] }
 
+    /// Paths excluded from fast-growth alerts (`ignored.json`), sorted. Only the list is
+    /// changed; the files themselves are never touched.
+    public func ignoredPaths() throws -> [String] { try read([String].self, ignoredURL) ?? [] }
+
+    @discardableResult
+    public func ignore(_ path: String) throws -> [String] {
+        var list = try ignoredPaths()
+        guard !list.contains(path) else { return list }
+        list.append(path)
+        list.sort()
+        try write(list, ignoredURL)
+        return list
+    }
+
+    @discardableResult
+    public func unignore(_ path: String) throws -> [String] {
+        let list = try ignoredPaths().filter { $0 != path }
+        try write(list, ignoredURL)
+        return list
+    }
+
     /// Records a scan: appends its totals, compares its nodes with the previous scan,
     /// stores new alerts, and replaces the latest node map. Returns the new alerts.
     @discardableResult
@@ -46,7 +68,8 @@ public struct SnapshotStore: Sendable {
         let current = NodeSnapshot(scan: scan)
         var newAlerts: [GrowthAlert] = []
         if let previous = try latestNodes(), previous.date < current.date {
-            newAlerts = GrowthDetector.alerts(previous: previous, current: current, thresholds: thresholds)
+            newAlerts = GrowthDetector.alerts(previous: previous, current: current, thresholds: thresholds,
+                                              ignoring: try ignoredPaths())
         }
         var hist = try history()
         hist.append(SnapshotSummary(date: scan.date,
