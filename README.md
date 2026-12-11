@@ -17,7 +17,7 @@ AgentSweep is a macOS menu-bar app and a command-line tool that:
 - **cleans up safely**: only items from rules marked safe, only the ones you tick, and only by
   moving them to the Trash.
 
-![Menu](docs/menu.png)
+<p><img src="docs/menu.png" alt="Menu (light)" width="380"> <img src="docs/menu-dark.png" alt="Menu (dark)" width="380"></p>
 
 ## What it never does
 
@@ -52,15 +52,21 @@ open build/AgentSweep.app
 ```
 
 The app scans when it starts and every 6 hours while it runs. **Scan now** rescans; **Review
-cleanup** opens a list with one checkbox per safe item (none ticked by default) and asks once
-more before moving anything to the Trash.
+cleanup** opens a list of the safe items, largest first, with one checkbox each (none ticked by
+default, plus **Select all safe** / **Select none**); it shows how much the selection frees, asks
+once more before moving anything to the Trash, and then reports what moved, with **Open Trash**.
+Each fast-growth alert has **Show in Finder** and **Ignore this path**; ignored paths (and
+everything inside them) no longer alert, are listed under **Ignored (n)** with **Stop ignoring**,
+and are never touched on disk.
+
+![Review cleanup](docs/cleanup.png)
 
 For a full picture, give the app (or Terminal, for the CLI) **Full Disk Access** in System
 Settings → Privacy & Security. Without it some folders are reported as unreadable and skipped;
 the scan still finishes.
 
 Snapshots live in `~/Library/Application Support/AgentSweep` (`history.json`,
-`nodes-latest.json`, `alerts.json`).
+`nodes-latest.json`, `alerts.json`, `ignored.json`).
 
 ### Try it on a fake home
 
@@ -134,6 +140,8 @@ dosya ya da klasör görürse uyarır.
   işaretlediğiniz öğeleri Çöp Sepeti'ne taşır. Finder'dan geri alabilirsiniz.
 - Oturum kayıtları, sohbet geçmişi, worktree'ler ve simülatör cihazları gösterilir ama temizliğe
   önerilmez.
+- Bir uyarıyı **Ignore this path** ile susturabilirsiniz; dosyaya dokunulmaz, **Ignored (n)**
+  listesinden **Stop ignoring** ile geri alınır.
 
 Yeni bir araç eklemek için `Sources/AgentSweepCore/Rules/agents.json` dosyasına bir kural
 eklemeniz yeterli (yukarıdaki "Adding a rule" bölümü).

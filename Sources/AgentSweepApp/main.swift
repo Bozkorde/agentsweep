@@ -58,7 +58,7 @@ func render(_ args: [String]) -> Bool {
     model.scanForRender()
     let root: AnyView = args[flag] == "--render-menu"
         ? AnyView(MenuContentView(model: model).background(Color(nsColor: .windowBackgroundColor)))
-        : AnyView(CleanupView(model: model).frame(width: 600, height: 460).background(Color(nsColor: .windowBackgroundColor)))
+        : AnyView(CleanupView(model: model).background(Color(nsColor: .windowBackgroundColor)))
     let hosting = NSHostingView(rootView: root)
     hosting.frame = NSRect(origin: .zero, size: hosting.fittingSize)
     let window = NSWindow(contentRect: hosting.frame, styleMask: [.borderless], backing: .buffered, defer: false)
